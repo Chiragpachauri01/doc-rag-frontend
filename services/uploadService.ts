@@ -1,7 +1,7 @@
 // /services/uploadService.ts
 import { API_BASE } from "@/utils/constants";
 
-export function getAuthHeader() {
+export function getAuthHeader(): Record<string, string> {
   const token = localStorage.getItem("rag_token");
   let anon = localStorage.getItem("anon_id");
 
@@ -10,12 +10,17 @@ export function getAuthHeader() {
     localStorage.setItem("anon_id", anon);
   }
 
+  const headers: Record<string, string> = {};
+
   if (token) {
-    return { Authorization: `Bearer ${token}` };
+    headers["Authorization"] = `Bearer ${token}`;
+  } else {
+    headers["X-Anonymous-ID"] = anon;
   }
 
-  return { "X-Anonymous-ID": anon };
+  return headers;
 }
+
 
 export const uploadService = {
   async upload(file: File) {
